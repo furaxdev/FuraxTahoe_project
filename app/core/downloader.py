@@ -16,10 +16,12 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-# MacBookPro16,1 — dernier modèle Intel 16" éligible à macOS récent au
-# moment de l'écriture. À reconfirmer si Apple change la liste de
-# compatibilité Tahoe (voir core/boardid_check.py si on en a besoin).
-TAHOE_BOARD_ID = "Mac-E1008331FDC96864"
+# MacPro7,1 (Mac Pro 2019) — c'est le RECENT_MAC codé en dur dans le
+# macrecovery.py officiel d'acidanthera/OpenCorePkg depuis le commit
+# "Switch RECENT_MAC model to MacPro7,1", jamais changé depuis. C'est
+# la valeur de référence utilisée par la communauté pour -os latest,
+# quelle que soit la version macOS servie (Tahoe compris).
+TAHOE_BOARD_ID = "Mac-27AD2F918AE68F61"
 MLB_ZERO = "00000000000000000"
 
 MACRECOVERY_PY = (
