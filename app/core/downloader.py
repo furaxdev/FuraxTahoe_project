@@ -11,7 +11,9 @@ eligible for the latest macOS version evolves).
 """
 from __future__ import annotations
 
+import os
 import re
+import selectors
 import subprocess
 import sys
 from collections.abc import Callable
@@ -51,12 +53,10 @@ class DownloadError(RuntimeError):
     pass
 
 
-def _split_on_cr_and_nl(chunk: str) -> list[str]:
-    """macrecovery.py uses \\r to redraw the progress bar in place,
-    not \\n. Splitting only on \\n would merge the entire progress
-    bar history into one giant line, so we also split on \\r.
-    """
-    return re.split(r"[\r\n]", chunk)
+# If no output arrives for this long, assume the connection stalled
+# (a silent hang, not an error macrecovery.py would ever report on
+# its own) and kill the subprocess instead of blocking forever.
+STALL_TIMEOUT_SECONDS = 60
 
 
 def download_basesystem(
@@ -85,46 +85,66 @@ def download_basesystem(
         "-o", str(outdir),
     ]
 
+    # Binary mode, unbuffered: select() on a Python text stream doesn't
+    # reliably guarantee that a subsequent .read(n) won't block (its
+    # internal buffering can still wait for more data). Reading the raw
+    # fd with os.read() after select() actually respects the timeout.
     process = subprocess.Popen(
         cmd,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
-        text=True,
-        bufsize=1,
+        bufsize=0,
     )
 
     assert process.stdout is not None
+    fd = process.stdout.fileno()
+    sel = selectors.DefaultSelector()
+    sel.register(fd, selectors.EVENT_READ)
+
     current_file = None
     buf = ""
-    while True:
-        chunk = process.stdout.read(4096)
-        if not chunk:
-            break
-        buf += chunk
-        *complete, buf = re.split(r"(?<=[\r\n])", buf) if buf else ([], "")
-        for raw_line in complete:
-            line = raw_line.strip("\r\n")
-            if not line:
-                continue
-
-            saving_match = _SAVING_RE.search(line)
-            if saving_match:
-                current_file = Path(saving_match.group(2)).name or saving_match.group(1)
-
-            progress_match = _PROGRESS_RE.search(line)
-            if progress_match and on_progress:
-                downloaded, total, percent = progress_match.groups()
-                on_progress(
-                    DownloadProgress(
-                        status=line,
-                        current_file=current_file,
-                        downloaded_mb=float(downloaded),
-                        total_mb=float(total),
-                        percent=float(percent),
-                    )
+    try:
+        while True:
+            events = sel.select(timeout=STALL_TIMEOUT_SECONDS)
+            if not events:
+                process.kill()
+                process.wait()
+                raise DownloadError(
+                    f"No response from the server for over {STALL_TIMEOUT_SECONDS}s, "
+                    f"the connection appears to have stalled."
                 )
-            elif on_progress:
-                on_progress(DownloadProgress(status=line, current_file=current_file))
+
+            raw_chunk = os.read(fd, 4096)
+            if not raw_chunk:
+                break
+            chunk = raw_chunk.decode("utf-8", errors="replace")
+            buf += chunk
+            *complete, buf = re.split(r"(?<=[\r\n])", buf) if buf else ([], "")
+            for raw_line in complete:
+                line = raw_line.strip("\r\n")
+                if not line:
+                    continue
+
+                saving_match = _SAVING_RE.search(line)
+                if saving_match:
+                    current_file = Path(saving_match.group(2)).name or saving_match.group(1)
+
+                progress_match = _PROGRESS_RE.search(line)
+                if progress_match and on_progress:
+                    downloaded, total, percent = progress_match.groups()
+                    on_progress(
+                        DownloadProgress(
+                            status=line,
+                            current_file=current_file,
+                            downloaded_mb=float(downloaded),
+                            total_mb=float(total),
+                            percent=float(percent),
+                        )
+                    )
+                elif on_progress:
+                    on_progress(DownloadProgress(status=line, current_file=current_file))
+    finally:
+        sel.close()
 
     returncode = process.wait()
     if returncode != 0:
