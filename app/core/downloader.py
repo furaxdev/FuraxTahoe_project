@@ -2,7 +2,7 @@
 
 This module calls the official macrecovery.py script (provided by
 OpenCorePkg/Acidanthera) as a subprocess. It connects directly to
-osrecovery.apple.com — a real network connection to Apple's
+osrecovery.apple.com. It's a real network connection to Apple's
 servers, no simulation.
 
 Board ID: see TAHOE_BOARD_ID below, confirm/update against
@@ -16,7 +16,7 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-# MacPro7,1 (2019 Mac Pro) — this is the RECENT_MAC hardcoded in the
+# MacPro7,1 (2019 Mac Pro). This is the RECENT_MAC hardcoded in the
 # official acidanthera/OpenCorePkg macrecovery.py since the commit
 # "Switch RECENT_MAC model to MacPro7,1", never changed since. It's
 # the reference value used by the community for -os latest,

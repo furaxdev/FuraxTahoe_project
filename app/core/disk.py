@@ -53,7 +53,7 @@ def list_disks() -> list[Disk]:
     """Enumerates real disks and partitions, read-only.
 
     Never uses sudo: lsblk reads /sys and /proc, accessible to a
-    regular user. If lsblk fails, raises an exception — no silent
+    regular user. If lsblk fails, raises an exception. No silent
     default on disk info.
     """
     out = subprocess.run(

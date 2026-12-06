@@ -62,7 +62,7 @@ class FuraxTahoeApp(ctk.CTk):
 
         ctk.CTkLabel(
             center,
-            text="macOS Tahoe on ThinkPad L540 — dual-boot, no USB drive.",
+            text="macOS Tahoe on ThinkPad L540, dual-boot, no USB drive.",
             font=ctk.CTkFont(size=13),
             text_color=theme.TEXT_SECONDARY,
         ).pack(pady=(4, 28))
@@ -78,7 +78,7 @@ class FuraxTahoeApp(ctk.CTk):
         self._current_screen = screen
 
     def _on_partition_chosen(self, partition) -> None:
-        # Next step (download + EFI + writing) not wired up yet —
+        # Next step (download + EFI + writing) not wired up yet -
         # just displaying the selection to validate the flow.
         print(f"[FuraxTahoe] Partition chosen: {partition.path} ({partition.size_human})")
 

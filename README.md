@@ -3,7 +3,7 @@
 
   # FuraxTahoe
 
-  macOS Tahoe 26 on a ThinkPad L540 — dual-boot, no USB drive.
+  macOS Tahoe 26 on a ThinkPad L540, dual-boot, no USB drive.
 
   [![Python](https://img.shields.io/badge/python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
   [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -27,10 +27,10 @@
 
 **FuraxTahoe** is a desktop application that automates preparing a **macOS Tahoe 26** dual-boot on a **ThinkPad L540** (Intel Haswell CPU, HD 4600 iGPU), without ever needing a bootable USB drive.
 
-The app guides disk partitioning, downloads the macOS BaseSystem directly from Apple's servers, generates a pre-patched OpenCore EFI for this specific hardware, and publishes personalized installation instructions on a web page accessible from a phone (via QR code) — handy while the laptop's screen is busy with the installer.
+The app guides disk partitioning, downloads the macOS BaseSystem directly from Apple's servers, generates a pre-patched OpenCore EFI for this specific hardware, and publishes personalized installation instructions on a web page accessible from a phone (via QR code), handy while the laptop's screen is busy with the installer.
 
 > [!WARNING]
-> The ThinkPad L540 uses an Intel Haswell iGPU (HD 4600) which **no longer has official graphics support starting with macOS 13+**. Running Tahoe on it is **experimental**: there's no community confirmation that graphics acceleration works fully. This project is pursued with that fully understood — the primary goal is a working Swift/Xcode environment.
+> The ThinkPad L540 uses an Intel Haswell iGPU (HD 4600) which **no longer has official graphics support starting with macOS 13+**. Running Tahoe on it is **experimental**: there's no community confirmation that graphics acceleration works fully. This project is pursued with that fully understood. The primary goal is a working Swift/Xcode environment.
 
 ## Features
 
@@ -46,10 +46,10 @@ The app guides disk partitioning, downloads the macOS BaseSystem directly from A
 
 ## Tech stack
 
-- **UI** — [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter), clean and rounded interface, no macOS dependency
-- **Partitioning** — `lsblk` (read), `parted` / `gdisk` (write)
-- **EFI download** — `macrecovery.py`, the official [Acidanthera/OpenCorePkg](https://github.com/acidanthera/OpenCorePkg) tool
-- **Bootloader** — [OpenCore](https://github.com/acidanthera/OpenCorePkg) 1.0.8+
+- **UI**: [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter), clean and rounded interface, no macOS dependency
+- **Partitioning**: `lsblk` (read), `parted` / `gdisk` (write)
+- **EFI download**: `macrecovery.py`, the official [Acidanthera/OpenCorePkg](https://github.com/acidanthera/OpenCorePkg) tool
+- **Bootloader**: [OpenCore](https://github.com/acidanthera/OpenCorePkg) 1.0.8+
 
 ## Installation
 
@@ -107,7 +107,7 @@ Contributions are welcome, especially real-world feedback on how the Haswell iGP
 
 ## Disclaimer
 
-Partitioning directly touches the disk's partition table — **back up your data before use**. No guarantee of functionality is given, particularly regarding Haswell graphics acceleration under macOS Tahoe.
+Partitioning directly touches the disk's partition table. **Back up your data before use.** No guarantee of functionality is given, particularly regarding Haswell graphics acceleration under macOS Tahoe.
 
 ## License
 

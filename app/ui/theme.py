@@ -1,4 +1,4 @@
-"""Shared visual theme: clean, white, rounded — no neon."""
+"""Shared visual theme: clean, white, rounded, no neon."""
 from __future__ import annotations
 
 import customtkinter as ctk

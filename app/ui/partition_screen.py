@@ -151,7 +151,7 @@ class PartitionScreen(ctk.CTkFrame):
 
             ctk.CTkLabel(
                 card,
-                text=f"{disk.path}  —  {disk.size_human}",
+                text=f"{disk.path} ,  {disk.size_human}",
                 font=ctk.CTkFont(size=14, weight="bold"),
                 text_color=theme.TEXT_PRIMARY,
             ).pack(anchor="w", padx=16, pady=(14, 4))
@@ -169,7 +169,7 @@ class PartitionScreen(ctk.CTkFrame):
 
     def _select_partition(self, part: Partition) -> None:
         self.selected_partition = part
-        star = " — already macOS-ready (empty HFS+/APFS)" if part.is_empty_macos_candidate else ""
+        star = ", already macOS-ready (empty HFS+/APFS)" if part.is_empty_macos_candidate else ""
         self.info_label.configure(
             text=(
                 f"Selected partition: {part.path}\n"
