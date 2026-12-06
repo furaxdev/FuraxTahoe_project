@@ -75,7 +75,9 @@ class FuraxTahoeApp(ctk.CTk):
 
     def show_partitioning(self) -> None:
         self._clear()
-        screen = PartitionScreen(self, on_continue=self._on_partition_chosen)
+        screen = PartitionScreen(
+            self, on_continue=self._on_partition_chosen, on_back=self.show_welcome
+        )
         screen.pack(fill="both", expand=True)
         self._current_screen = screen
 
@@ -90,6 +92,7 @@ class FuraxTahoeApp(ctk.CTk):
             outdir=DOWNLOADS_DIR,
             on_done=self._on_download_done,
             on_error=self._on_download_error,
+            on_back=self.show_partitioning,
         )
         screen.pack(fill="both", expand=True)
         self._current_screen = screen

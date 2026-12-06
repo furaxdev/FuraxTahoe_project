@@ -83,9 +83,10 @@ class PartitionBar(ctk.CTkFrame):
 class PartitionScreen(ctk.CTkFrame):
     """Full screen: disk list + macOS target selection."""
 
-    def __init__(self, parent, on_continue, **kwargs):
+    def __init__(self, parent, on_continue, on_back=None, **kwargs):
         super().__init__(parent, fg_color=theme.BG, **kwargs)
         self.on_continue = on_continue
+        self.on_back = on_back
         self.selected_partition: Partition | None = None
         self.disks: list[Disk] = []
 
@@ -128,8 +129,16 @@ class PartitionScreen(ctk.CTkFrame):
         footer = ctk.CTkFrame(self, fg_color="transparent")
         footer.pack(fill="x", padx=theme.PAD, pady=(0, theme.PAD))
 
+        left_buttons = ctk.CTkFrame(footer, fg_color="transparent")
+        left_buttons.pack(side="left")
+
+        if self.on_back:
+            theme.make_secondary_button(
+                left_buttons, "Back", command=self.on_back
+            ).pack(side="left", padx=(0, 8))
+
         self.shrink_btn = theme.make_secondary_button(
-            footer, "Shrink an existing partition…", command=self._shrink_placeholder
+            left_buttons, "Shrink an existing partition…", command=self._shrink_placeholder
         )
         self.shrink_btn.pack(side="left")
 
