@@ -1,13 +1,13 @@
-"""Téléchargement du BaseSystem macOS Tahoe via macrecovery.py.
+"""Download the macOS Tahoe BaseSystem via macrecovery.py.
 
-Ce module appelle le script officiel macrecovery.py (fourni par
-OpenCorePkg/Acidanthera) en sous-processus. Il contacte directement
-osrecovery.apple.com — connexion réseau réelle vers les serveurs
-Apple, pas de simulation.
+This module calls the official macrecovery.py script (provided by
+OpenCorePkg/Acidanthera) as a subprocess. It connects directly to
+osrecovery.apple.com — a real network connection to Apple's
+servers, no simulation.
 
-Board ID : voir TAHOE_BOARD_ID ci-dessous, à confirmer/mettre à jour
-selon la doc Dortania/communauté au moment de l'usage (la liste des
-Mac encore éligibles à la dernière version macOS évolue).
+Board ID: see TAHOE_BOARD_ID below, confirm/update against
+Dortania/community docs at usage time (the list of Macs still
+eligible for the latest macOS version evolves).
 """
 from __future__ import annotations
 
@@ -16,11 +16,11 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-# MacPro7,1 (Mac Pro 2019) — c'est le RECENT_MAC codé en dur dans le
-# macrecovery.py officiel d'acidanthera/OpenCorePkg depuis le commit
-# "Switch RECENT_MAC model to MacPro7,1", jamais changé depuis. C'est
-# la valeur de référence utilisée par la communauté pour -os latest,
-# quelle que soit la version macOS servie (Tahoe compris).
+# MacPro7,1 (2019 Mac Pro) — this is the RECENT_MAC hardcoded in the
+# official acidanthera/OpenCorePkg macrecovery.py since the commit
+# "Switch RECENT_MAC model to MacPro7,1", never changed since. It's
+# the reference value used by the community for -os latest,
+# whatever macOS version is actually served (Tahoe included).
 TAHOE_BOARD_ID = "Mac-27AD2F918AE68F61"
 MLB_ZERO = "00000000000000000"
 
@@ -48,13 +48,13 @@ def download_basesystem(
     mlb: str = MLB_ZERO,
     on_progress: ProgressCallback | None = None,
 ) -> Path:
-    """Lance macrecovery.py download et retourne le dossier de sortie.
+    """Runs macrecovery.py download and returns the output directory.
 
-    Exécute un vrai sous-processus réseau vers osrecovery.apple.com.
-    Chaque ligne de stdout est transmise à on_progress si fourni.
+    Executes a real network subprocess against osrecovery.apple.com.
+    Each stdout line is forwarded to on_progress if provided.
     """
     if not MACRECOVERY_PY.exists():
-        raise DownloadError(f"macrecovery.py introuvable à {MACRECOVERY_PY}")
+        raise DownloadError(f"macrecovery.py not found at {MACRECOVERY_PY}")
 
     outdir.mkdir(parents=True, exist_ok=True)
 
@@ -84,6 +84,6 @@ def download_basesystem(
 
     returncode = process.wait()
     if returncode != 0:
-        raise DownloadError(f"macrecovery.py a échoué (code {returncode})")
+        raise DownloadError(f"macrecovery.py failed (exit code {returncode})")
 
     return outdir

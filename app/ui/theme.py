@@ -1,14 +1,14 @@
-"""Thème visuel partagé : clean, blanc, arrondi — pas de néon."""
+"""Shared visual theme: clean, white, rounded — no neon."""
 from __future__ import annotations
 
 import customtkinter as ctk
 
-BG = "#F5F5F7"            # fond gris très clair, façon macOS
+BG = "#F5F5F7"            # very light grey background, macOS-style
 CARD_BG = "#FFFFFF"
 TEXT_PRIMARY = "#1D1D1F"
 TEXT_SECONDARY = "#6E6E73"
-ACCENT = "#6A4FC0"        # violet doux, cohérent avec le logo
-ACCENT_HOVER = "#5A3FB0"
+ACCENT = "#2E6FD6"        # blue, matching the disc logo
+ACCENT_HOVER = "#2659B0"
 DANGER = "#D64545"
 BORDER = "#E3E3E6"
 
@@ -18,7 +18,7 @@ PAD = 20
 
 def apply_theme() -> None:
     ctk.set_appearance_mode("light")
-    ctk.set_default_color_theme("blue")  # base, on surcharge les couleurs par widget
+    ctk.set_default_color_theme("blue")  # base, colors overridden per widget
 
 
 def make_card(parent) -> ctk.CTkFrame:

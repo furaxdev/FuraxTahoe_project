@@ -1,9 +1,9 @@
-"""Point d'entrée de l'app FuraxTahoe.
+"""FuraxTahoe app entry point.
 
-Lance la fenêtre CustomTkinter : écran d'accueil -> partitionnement.
-Les étapes suivantes (téléchargement BaseSystem, écriture installeur,
-génération EFI, publication Vercel) seront branchées une par une,
-chacune derrière une confirmation explicite vu le niveau de risque.
+Launches the CustomTkinter window: welcome screen -> partitioning.
+Next steps (BaseSystem download, installer writing, EFI generation,
+Vercel publishing) will be wired up one by one, each behind an
+explicit confirmation given the level of risk involved.
 """
 from __future__ import annotations
 
@@ -62,13 +62,13 @@ class FuraxTahoeApp(ctk.CTk):
 
         ctk.CTkLabel(
             center,
-            text="macOS Tahoe sur ThinkPad L540 — en dual-boot, sans clé USB.",
+            text="macOS Tahoe on ThinkPad L540 — dual-boot, no USB drive.",
             font=ctk.CTkFont(size=13),
             text_color=theme.TEXT_SECONDARY,
         ).pack(pady=(4, 28))
 
         theme.make_primary_button(
-            center, "Commencer", command=self.show_partitioning, width=220
+            center, "Get started", command=self.show_partitioning, width=220
         ).pack()
 
     def show_partitioning(self) -> None:
@@ -78,9 +78,9 @@ class FuraxTahoeApp(ctk.CTk):
         self._current_screen = screen
 
     def _on_partition_chosen(self, partition) -> None:
-        # Étape suivante (téléchargement + EFI + écriture) pas encore
-        # branchée — on affiche juste la sélection pour valider le flow.
-        print(f"[FuraxTahoe] Partition choisie : {partition.path} ({partition.size_human})")
+        # Next step (download + EFI + writing) not wired up yet —
+        # just displaying the selection to validate the flow.
+        print(f"[FuraxTahoe] Partition chosen: {partition.path} ({partition.size_human})")
 
 
 def main() -> None:

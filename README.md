@@ -3,7 +3,7 @@
 
   # FuraxTahoe
 
-  macOS Tahoe 26 sur ThinkPad L540 — dual-boot, sans clé USB.
+  macOS Tahoe 26 on a ThinkPad L540 — dual-boot, no USB drive.
 
   [![Python](https://img.shields.io/badge/python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
   [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -13,52 +13,52 @@
   ![Repo size](https://img.shields.io/github/repo-size/furaxdev/FuraxTahoe_project)
   ![Stars](https://img.shields.io/github/stars/furaxdev/FuraxTahoe_project?style=social)
 
-  [Fonctionnalités](#fonctionnalités) •
+  [Features](#features) •
   [Installation](#installation) •
-  [Utilisation](#utilisation) •
-  [Structure](#structure-du-projet) •
+  [Usage](#usage) •
+  [Structure](#project-structure) •
   [Roadmap](#roadmap) •
-  [Contribuer](#contribuer)
+  [Contributing](#contributing)
 </div>
 
 ---
 
-## À propos
+## About
 
-**FuraxTahoe** est une application de bureau qui automatise la préparation d'un dual-boot **macOS Tahoe 26** sur un **ThinkPad L540** (CPU Intel Haswell, iGPU HD 4600), sans jamais passer par une clé USB bootable.
+**FuraxTahoe** is a desktop application that automates preparing a **macOS Tahoe 26** dual-boot on a **ThinkPad L540** (Intel Haswell CPU, HD 4600 iGPU), without ever needing a bootable USB drive.
 
-L'app guide le partitionnement du disque, télécharge le BaseSystem macOS directement depuis les serveurs Apple, génère un EFI OpenCore pré-patché pour ce matériel précis, et publie des instructions d'installation personnalisées sur une page web consultable depuis un téléphone (par QR code) — pratique pendant que l'écran du laptop est occupé par l'installeur.
+The app guides disk partitioning, downloads the macOS BaseSystem directly from Apple's servers, generates a pre-patched OpenCore EFI for this specific hardware, and publishes personalized installation instructions on a web page accessible from a phone (via QR code) — handy while the laptop's screen is busy with the installer.
 
 > [!WARNING]
-> Le ThinkPad L540 utilise un iGPU Intel Haswell (HD 4600) qui **n'a officiellement plus de support graphique à partir de macOS 13+**. Faire tourner Tahoe dessus est **expérimental** : aucune confirmation communautaire que l'accélération graphique fonctionne pleinement. Ce projet est mené en connaissance de cause — l'objectif prioritaire est un environnement Swift/Xcode fonctionnel.
+> The ThinkPad L540 uses an Intel Haswell iGPU (HD 4600) which **no longer has official graphics support starting with macOS 13+**. Running Tahoe on it is **experimental**: there's no community confirmation that graphics acceleration works fully. This project is pursued with that fully understood — the primary goal is a working Swift/Xcode environment.
 
-## Fonctionnalités
+## Features
 
-| Fonctionnalité | Statut |
+| Feature | Status |
 |---|---|
-| Détection disque/partitions (lecture seule) | ✅ |
-| Écran de partitionnement visuel (CustomTkinter) | ✅ |
-| Redimensionnement de partition assisté | 🚧 |
-| Téléchargement du BaseSystem Tahoe (`macrecovery.py`) | 🚧 |
-| Écriture de l'installeur sur partition interne (sans USB) | 🚧 |
-| Génération d'un EFI/OpenCore patché (Haswell + Tahoe) | 🚧 |
-| Page d'instructions personnalisée + QR code (Vercel) | 🚧 |
+| Disk/partition detection (read-only) | ✅ |
+| Visual partitioning screen (CustomTkinter) | ✅ |
+| Assisted partition resizing | 🚧 |
+| Tahoe BaseSystem download (`macrecovery.py`) | 🚧 |
+| Writing the installer to an internal partition (no USB) | 🚧 |
+| Patched EFI/OpenCore generation (Haswell + Tahoe) | 🚧 |
+| Personalized instructions page + QR code (Vercel) | 🚧 |
 
-## Pile technique
+## Tech stack
 
-- **UI** — [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter), interface claire et arrondie, sans dépendance à macOS
-- **Partitionnement** — `lsblk` (lecture), `parted` / `gdisk` (écriture)
-- **Téléchargement EFI** — `macrecovery.py`, outil officiel [Acidanthera/OpenCorePkg](https://github.com/acidanthera/OpenCorePkg)
+- **UI** — [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter), clean and rounded interface, no macOS dependency
+- **Partitioning** — `lsblk` (read), `parted` / `gdisk` (write)
+- **EFI download** — `macrecovery.py`, the official [Acidanthera/OpenCorePkg](https://github.com/acidanthera/OpenCorePkg) tool
 - **Bootloader** — [OpenCore](https://github.com/acidanthera/OpenCorePkg) 1.0.8+
 
 ## Installation
 
-### Prérequis
+### Requirements
 
-- Python 3.10 ou supérieur
-- Linux ou Windows (pas besoin de macOS pour préparer l'installeur)
+- Python 3.10 or later
+- Linux or Windows (no macOS needed to prepare the installer)
 
-### Étapes
+### Steps
 
 ```bash
 git clone https://github.com/furaxdev/FuraxTahoe_project.git
@@ -68,47 +68,47 @@ python3 -m venv .venv
 ./.venv/bin/pip install -r requirements.txt
 ```
 
-## Utilisation
+## Usage
 
 ```bash
 ./.venv/bin/python app/main.py
 ```
 
-L'application s'ouvre sur un écran d'accueil, puis guide étape par étape : sélection de la partition cible, téléchargement du système, génération de l'EFI, et publication des instructions finales.
+The application opens on a welcome screen, then guides you step by step: target partition selection, system download, EFI generation, and publishing the final instructions.
 
-## Structure du projet
+## Project structure
 
 ```
 FuraxTahoe_project/
 ├── app/
-│   ├── main.py              # Point d'entrée de l'application
-│   ├── core/                # Logique métier (disque, téléchargement, EFI)
+│   ├── main.py              # Application entry point
+│   ├── core/                # Business logic (disk, download, EFI)
 │   │   ├── disk.py
 │   │   └── downloader.py
-│   └── ui/                  # Écrans CustomTkinter
+│   └── ui/                  # CustomTkinter screens
 │       ├── theme.py
 │       └── partition_screen.py
-├── assets/                  # Logo et ressources graphiques
-├── vercel-site/             # Page d'instructions publiée
+├── assets/                  # Logo and graphic resources
+├── vercel-site/             # Published instructions page
 └── requirements.txt
 ```
 
 ## Roadmap
 
-- [ ] Module de redimensionnement de partition
-- [ ] Intégration complète du téléchargement BaseSystem
-- [ ] Génération automatique de l'EFI avec patchs Haswell/Tahoe
-- [ ] Génération et publication de la page d'instructions (Vercel)
-- [ ] Tests sur matériel réel (ThinkPad L540)
+- [ ] Partition resizing module
+- [ ] Full BaseSystem download integration
+- [ ] Automatic EFI generation with Haswell/Tahoe patches
+- [ ] Instructions page generation and publishing (Vercel)
+- [ ] Testing on real hardware (ThinkPad L540)
 
-## Contribuer
+## Contributing
 
-Les contributions sont bienvenues, en particulier des retours d'expérience sur le comportement réel de l'iGPU Haswell sous Tahoe. Ouvre une issue ou une pull request.
+Contributions are welcome, especially real-world feedback on how the Haswell iGPU actually behaves under Tahoe. Open an issue or a pull request.
 
-## Avertissement
+## Disclaimer
 
-Le partitionnement touche directement la table de partitions du disque — **sauvegarde tes données avant utilisation**. Aucune garantie de fonctionnement n'est donnée, en particulier concernant l'accélération graphique Haswell sous macOS Tahoe.
+Partitioning directly touches the disk's partition table — **back up your data before use**. No guarantee of functionality is given, particularly regarding Haswell graphics acceleration under macOS Tahoe.
 
-## Licence
+## License
 
-Distribué sous licence [MIT](LICENSE).
+Distributed under the [MIT](LICENSE) license.

@@ -1,10 +1,10 @@
-"""Écran de partitionnement : barre visuelle des partitions, lecture seule.
+"""Partitioning screen: visual partition bar, read-only.
 
-Ce module n'écrit JAMAIS sur le disque. Il affiche l'état réel
-(via core.disk, lui-même lecture seule) et laisse l'utilisateur
-choisir une partition cible. Le rétrécissement / la création réelle
-de partition vivent dans core/partitioner.py et sont déclenchés
-seulement après confirmation explicite, depuis un écran séparé.
+This module NEVER writes to disk. It displays the real state
+(via core.disk, itself read-only) and lets the user pick a target
+partition. Actual shrinking / partition creation lives in
+core/partitioner.py and is only triggered after explicit
+confirmation, from a separate screen.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from core.disk import Disk, Partition, list_disks, find_macos_candidate
 from ui import theme
 
-# Couleurs par type de partition dans la barre visuelle.
+# Colors per partition type in the visual bar.
 FSTYPE_COLORS = {
     "vfat": "#9AD1F5",
     "ntfs": "#F5C97A",
@@ -33,7 +33,7 @@ MIN_SEGMENT_PX = 28
 
 
 class PartitionBar(ctk.CTkFrame):
-    """Barre horizontale proportionnelle représentant un disque."""
+    """Proportional horizontal bar representing a disk."""
 
     def __init__(self, parent, disk: Disk, on_select, selected_path: str | None, **kwargs):
         super().__init__(parent, fg_color="transparent", **kwargs)
@@ -81,7 +81,7 @@ class PartitionBar(ctk.CTkFrame):
 
 
 class PartitionScreen(ctk.CTkFrame):
-    """Écran complet : liste des disques + sélection de la cible macOS."""
+    """Full screen: disk list + macOS target selection."""
 
     def __init__(self, parent, on_continue, **kwargs):
         super().__init__(parent, fg_color=theme.BG, **kwargs)
@@ -98,14 +98,14 @@ class PartitionScreen(ctk.CTkFrame):
 
         ctk.CTkLabel(
             header,
-            text="Choisis où installer macOS Tahoe",
+            text="Choose where to install macOS Tahoe",
             font=ctk.CTkFont(size=20, weight="bold"),
             text_color=theme.TEXT_PRIMARY,
         ).pack(anchor="w")
 
         ctk.CTkLabel(
             header,
-            text="Sélectionne une partition existante, ou réduis-en une pour en créer une nouvelle.",
+            text="Select an existing partition, or shrink one to create a new one.",
             font=ctk.CTkFont(size=13),
             text_color=theme.TEXT_SECONDARY,
         ).pack(anchor="w", pady=(4, 0))
@@ -117,7 +117,7 @@ class PartitionScreen(ctk.CTkFrame):
         self.info_card.pack(fill="x", padx=theme.PAD, pady=(0, 8))
         self.info_label = ctk.CTkLabel(
             self.info_card,
-            text="Aucune partition sélectionnée.",
+            text="No partition selected.",
             justify="left",
             anchor="w",
             text_color=theme.TEXT_PRIMARY,
@@ -129,12 +129,12 @@ class PartitionScreen(ctk.CTkFrame):
         footer.pack(fill="x", padx=theme.PAD, pady=(0, theme.PAD))
 
         self.shrink_btn = theme.make_secondary_button(
-            footer, "Réduire une partition existante…", command=self._shrink_placeholder
+            footer, "Shrink an existing partition…", command=self._shrink_placeholder
         )
         self.shrink_btn.pack(side="left")
 
         self.continue_btn = theme.make_primary_button(
-            footer, "Continuer", command=self._continue, state="disabled"
+            footer, "Continue", command=self._continue, state="disabled"
         )
         self.continue_btn.pack(side="right")
 
@@ -169,11 +169,11 @@ class PartitionScreen(ctk.CTkFrame):
 
     def _select_partition(self, part: Partition) -> None:
         self.selected_partition = part
-        star = " — déjà prête pour macOS (HFS+/APFS vide)" if part.is_empty_macos_candidate else ""
+        star = " — already macOS-ready (empty HFS+/APFS)" if part.is_empty_macos_candidate else ""
         self.info_label.configure(
             text=(
-                f"Partition sélectionnée : {part.path}\n"
-                f"Taille : {part.size_human}   •   Système de fichiers : {part.fstype or 'aucun'}{star}"
+                f"Selected partition: {part.path}\n"
+                f"Size: {part.size_human}   •   Filesystem: {part.fstype or 'none'}{star}"
             )
         )
         self.continue_btn.configure(state="normal")
@@ -182,8 +182,8 @@ class PartitionScreen(ctk.CTkFrame):
     def _shrink_placeholder(self) -> None:
         self.info_label.configure(
             text=(
-                "Le redimensionnement de partition n'est pas encore branché dans cette version.\n"
-                "Pour l'instant, sélectionne une partition déjà libre/vide ci-dessus."
+                "Partition resizing isn't wired up yet in this version.\n"
+                "For now, select an already free/empty partition above."
             )
         )
 

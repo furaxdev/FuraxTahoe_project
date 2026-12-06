@@ -1,10 +1,9 @@
-"""Lecture seule de l'état des disques/partitions via lsblk.
+"""Read-only disk/partition state via lsblk.
 
-Aucune fonction de ce module n'écrit sur le disque. L'écriture
-(redimensionnement, création de partition, installeur) vit dans
-des modules séparés et explicitement nommés (partitioner.py, etc.)
-pour que le risque soit toujours visible dans le nom du fichier
-qu'on modifie.
+No function in this module writes to disk. Writing (resizing,
+partition creation, installer) lives in separate, explicitly named
+modules (partitioner.py, etc.) so the risk always stays visible in
+the name of the file being touched.
 """
 from __future__ import annotations
 
@@ -43,7 +42,7 @@ class Disk:
 
 
 def _size_to_bytes(size_str: str) -> int:
-    """lsblk -b donne déjà des octets ; fallback si jamais -b est absent."""
+    """lsblk -b already returns bytes; fallback if -b is ever missing."""
     try:
         return int(size_str)
     except (TypeError, ValueError):
@@ -51,11 +50,11 @@ def _size_to_bytes(size_str: str) -> int:
 
 
 def list_disks() -> list[Disk]:
-    """Énumère les disques et partitions réels, en lecture seule.
+    """Enumerates real disks and partitions, read-only.
 
-    N'utilise jamais sudo : lsblk lit /sys et /proc, accessible à
-    un utilisateur normal. Si lsblk échoue, lève une exception —
-    pas de valeur par défaut silencieuse sur de l'info disque.
+    Never uses sudo: lsblk reads /sys and /proc, accessible to a
+    regular user. If lsblk fails, raises an exception — no silent
+    default on disk info.
     """
     out = subprocess.run(
         ["lsblk", "-J", "-b", "-o", "NAME,SIZE,FSTYPE,MOUNTPOINT,TYPE,PATH"],
@@ -101,15 +100,15 @@ def list_disks() -> list[Disk]:
 
 def _human_size(size_bytes: int) -> str:
     size = float(size_bytes)
-    for unit in ("o", "Ko", "Mo", "Go", "To"):
-        if size < 1024 or unit == "To":
-            return f"{size:.1f} {unit}" if unit != "o" else f"{int(size)} {unit}"
+    for unit in ("B", "KB", "MB", "GB", "TB"):
+        if size < 1024 or unit == "TB":
+            return f"{size:.1f} {unit}" if unit != "B" else f"{int(size)} {unit}"
         size /= 1024
-    return f"{size:.1f} To"
+    return f"{size:.1f} TB"
 
 
 def find_macos_candidate(disks: list[Disk]) -> Partition | None:
-    """Retourne la première partition HFS+/APFS vide trouvée, sinon None."""
+    """Returns the first empty HFS+/APFS partition found, else None."""
     for disk in disks:
         for part in disk.macos_candidates:
             return part
