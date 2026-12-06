@@ -17,8 +17,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from ui import theme
 from ui.partition_screen import PartitionScreen
+from ui.download_screen import DownloadScreen
 
 ASSETS_DIR = Path(__file__).resolve().parents[1] / "assets"
+DOWNLOADS_DIR = Path(__file__).resolve().parents[1] / "downloads"
 
 
 class FuraxTahoeApp(ctk.CTk):
@@ -78,9 +80,27 @@ class FuraxTahoeApp(ctk.CTk):
         self._current_screen = screen
 
     def _on_partition_chosen(self, partition) -> None:
-        # Next step (download + EFI + writing) not wired up yet -
-        # just displaying the selection to validate the flow.
-        print(f"[FuraxTahoe] Partition chosen: {partition.path} ({partition.size_human})")
+        self.chosen_partition = partition
+        self.show_download()
+
+    def show_download(self) -> None:
+        self._clear()
+        screen = DownloadScreen(
+            self,
+            outdir=DOWNLOADS_DIR,
+            on_done=self._on_download_done,
+            on_error=self._on_download_error,
+        )
+        screen.pack(fill="both", expand=True)
+        self._current_screen = screen
+
+    def _on_download_done(self, outdir: Path) -> None:
+        # Next step (EFI generation + writing to the partition) not
+        # wired up yet - just confirming the download completed.
+        print(f"[FuraxTahoe] BaseSystem ready in {outdir}")
+
+    def _on_download_error(self, exc: Exception) -> None:
+        print(f"[FuraxTahoe] Download error: {exc}")
 
 
 def main() -> None:
