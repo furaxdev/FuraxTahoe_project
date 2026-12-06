@@ -15,7 +15,7 @@ import customtkinter as ctk
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from core.disk import Disk, Partition, list_disks, find_macos_candidate
+from core.disk import Disk, Partition, list_disks, find_macos_candidate, UnsupportedPlatformError
 from ui import theme
 
 # Colors per partition type in the visual bar.
@@ -151,7 +151,29 @@ class PartitionScreen(ctk.CTkFrame):
         for child in self.disks_container.winfo_children():
             child.destroy()
 
-        self.disks = list_disks()
+        try:
+            self.disks = list_disks()
+        except UnsupportedPlatformError as exc:
+            ctk.CTkLabel(
+                self.disks_container,
+                text=str(exc),
+                text_color=theme.DANGER,
+                font=ctk.CTkFont(size=13),
+                wraplength=600,
+                justify="left",
+            ).pack(anchor="w", pady=8)
+            return
+        except Exception as exc:  # noqa: BLE001 - surface any disk read failure
+            ctk.CTkLabel(
+                self.disks_container,
+                text=f"Failed to read disk information: {exc}",
+                text_color=theme.DANGER,
+                font=ctk.CTkFont(size=13),
+                wraplength=600,
+                justify="left",
+            ).pack(anchor="w", pady=8)
+            return
+
         candidate = find_macos_candidate(self.disks)
 
         for disk in self.disks:
@@ -160,7 +182,7 @@ class PartitionScreen(ctk.CTkFrame):
 
             ctk.CTkLabel(
                 card,
-                text=f"{disk.path} ,  {disk.size_human}",
+                text=f"{disk.path} ({disk.size_human})",
                 font=ctk.CTkFont(size=14, weight="bold"),
                 text_color=theme.TEXT_PRIMARY,
             ).pack(anchor="w", padx=16, pady=(14, 4))

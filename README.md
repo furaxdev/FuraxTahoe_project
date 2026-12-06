@@ -8,7 +8,7 @@
   [![Python](https://img.shields.io/badge/python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
   [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
   [![Status](https://img.shields.io/badge/status-work%20in%20progress-orange)](#roadmap)
-  [![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows-lightgrey)](#installation)
+  [![Platform](https://img.shields.io/badge/platform-Linux-lightgrey)](#installation)
   ![Last commit](https://img.shields.io/github/last-commit/furaxdev/FuraxTahoe_project)
   ![Repo size](https://img.shields.io/github/repo-size/furaxdev/FuraxTahoe_project)
   ![Stars](https://img.shields.io/github/stars/furaxdev/FuraxTahoe_project?style=social)
@@ -56,7 +56,7 @@ The app guides disk partitioning, downloads the macOS BaseSystem directly from A
 ### Requirements
 
 - Python 3.10 or later
-- Linux or Windows (no macOS needed to prepare the installer)
+- Linux (disk detection currently relies on `lsblk`/`parted`; no macOS needed to prepare the installer)
 
 ### Steps
 
@@ -100,6 +100,7 @@ FuraxTahoe_project/
 - [ ] Automatic EFI generation with Haswell/Tahoe patches
 - [ ] Instructions page generation and publishing (Vercel)
 - [ ] Testing on real hardware (ThinkPad L540)
+- [ ] Windows support for disk detection (currently Linux-only, relies on `lsblk`)
 
 ## Contributing
 

@@ -8,8 +8,13 @@ the name of the file being touched.
 from __future__ import annotations
 
 import json
+import platform
 import subprocess
 from dataclasses import dataclass, field
+
+
+class UnsupportedPlatformError(RuntimeError):
+    pass
 
 
 @dataclass
@@ -56,6 +61,12 @@ def list_disks() -> list[Disk]:
     regular user. If lsblk fails, raises an exception. No silent
     default on disk info.
     """
+    if platform.system() != "Linux":
+        raise UnsupportedPlatformError(
+            f"Disk detection currently only supports Linux (lsblk), "
+            f"not {platform.system()}. Windows support is tracked in the roadmap."
+        )
+
     out = subprocess.run(
         ["lsblk", "-J", "-b", "-o", "NAME,SIZE,FSTYPE,MOUNTPOINT,TYPE,PATH"],
         capture_output=True,
