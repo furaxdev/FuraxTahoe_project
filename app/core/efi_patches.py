@@ -130,6 +130,8 @@ MISC_SECURITY = {
 #   bit 9  (0x200)    OC_SCAN_ALLOW_FS_HFS
 #   bit 10 (0x400)    OC_SCAN_ALLOW_FS_ESP
 #   bit 11 (0x800)    OC_SCAN_ALLOW_FS_NTFS
+#   bit 12 (0x1000)   OC_SCAN_ALLOW_FS_LINUX_ROOT
+#   bit 13 (0x2000)   OC_SCAN_ALLOW_FS_LINUX_DATA
 #   bit 16 (0x10000)  OC_SCAN_ALLOW_DEVICE_SATA
 # An earlier version of this constant (0x1110007) misread these as
 # bits 0-3 for filesystems and bit 20 for SATA - it happened to
@@ -139,7 +141,17 @@ MISC_SECURITY = {
 # started working and the VM test showed "Invalid file system policy
 # (400/...)" for an ESP partition - 0x400 is OC_SCAN_ALLOW_FS_ESP,
 # not set by the old (wrong) value's arithmetic.
-SCAN_POLICY = 0x1 | 0x2 | 0x100 | 0x200 | 0x400 | 0x10000  # = 0x10703
+#
+# LINUX_ROOT/LINUX_DATA are required here too, not just as a nice-to-
+# have: Configuration.pdf's OpenLinuxBoot section says explicitly
+# (Note 2) that a filesystem must first be allowed by ScanPolicy
+# before OpenLinuxBoot can ever see it, regardless of OpenLinuxBoot's
+# own flags, and (Note 3) recommends enabling both LINUX_ROOT and
+# LINUX_DATA since Linux boot filesystems are very often marked as
+# LINUX_DATA. Without these bits, Arch Linux would never appear in
+# the picker even with OpenLinuxBoot.efi correctly loaded - caught by
+# re-reading the docs, not by another failed VM boot this time.
+SCAN_POLICY = 0x1 | 0x2 | 0x100 | 0x200 | 0x400 | 0x1000 | 0x2000 | 0x10000  # = 0x13703
 
 # --- Kernel quirks ---------------------------------------------------
 # AppleXcpmCfgLock: Lenovo ThinkPads very often expose CFG-Lock in
