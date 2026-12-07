@@ -6,3 +6,5 @@ __pycache__/
 node_modules/
 .vercel/
 downloads/
+vm-test/OVMF_VARS-test.fd
+vm-test/qemu-monitor.sock

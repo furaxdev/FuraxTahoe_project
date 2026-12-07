@@ -95,9 +95,31 @@ def _apply_device_properties(config: dict) -> None:
     )
 
 
-def _apply_uefi_drivers(config: dict) -> None:
+def _apply_uefi_drivers(config: dict, drivers_dir: Path) -> None:
+    """Prunes Sample.plist's UEFI > Drivers down to entries whose
+    .efi file actually exists in the OpenCore release we downloaded,
+    then makes sure the required ones are enabled.
+
+    Sample.plist ships some stale/renamed entries (e.g. "HfsPlus.efi",
+    which is actually named "OpenHfsPlus.efi" in current OpenCore
+    releases) - leaving those Enabled=True makes OpenCore halt on a
+    critical error at boot ("Driver X cannot be found!"), as found
+    while testing this exact EFI in a QEMU/OVMF VM.
+    """
+    available_files = {p.name for p in drivers_dir.iterdir()} if drivers_dir.exists() else set()
+
+    config["UEFI"]["Drivers"] = [
+        d for d in config["UEFI"]["Drivers"]
+        if not d["Enabled"] or d["Path"] in available_files
+    ]
+
     existing_by_path = {d["Path"]: d for d in config["UEFI"]["Drivers"]}
     for driver_name in patches.REQUIRED_DRIVERS:
+        if driver_name not in available_files:
+            raise EFIBuildError(
+                f"Required driver {driver_name} is missing from the downloaded "
+                f"OpenCore release's Drivers/ directory."
+            )
         if driver_name in existing_by_path:
             existing_by_path[driver_name]["Enabled"] = True
         else:
@@ -127,14 +149,16 @@ def _apply_misc_and_platform(config: dict) -> None:
     config["PlatformInfo"]["Generic"]["SystemProductName"] = patches.SMBIOS_MODEL
 
 
-def build_config_plist(sample_plist_path: Path) -> dict:
+def build_config_plist(sample_plist_path: Path, drivers_dir: Path) -> dict:
     """Builds the patched config.plist in memory from a given
     Sample.plist path. Pure function otherwise: no filesystem writes.
+    `drivers_dir` must point at the actual Drivers/ folder being
+    shipped, so driver entries can be validated against real files.
     """
     config = plistlib.load(open(sample_plist_path, "rb"))
     _apply_kernel_patches(config)
     _apply_device_properties(config)
-    _apply_uefi_drivers(config)
+    _apply_uefi_drivers(config, drivers_dir)
     _apply_acpi(config)
     _apply_misc_and_platform(config)
     return config
@@ -210,7 +234,7 @@ def build_efi(
 
     if on_progress:
         on_progress("Writing config.plist…")
-    config = build_config_plist(sample_plist_path)
+    config = build_config_plist(sample_plist_path, drivers_dir=outdir / "EFI" / "OC" / "Drivers")
     config_path = outdir / "EFI" / "OC" / "config.plist"
     with open(config_path, "wb") as f:
         plistlib.dump(config, f)
