@@ -38,10 +38,11 @@ The app guides disk partitioning, downloads the macOS BaseSystem directly from A
 |---|---|
 | Disk/partition detection (read-only) | ✅ |
 | Visual partitioning screen (CustomTkinter) | ✅ |
+| Tahoe BaseSystem download (`macrecovery.py`) | ✅ |
+| Patched EFI/OpenCore generation (Haswell + Tahoe) | ✅ |
+| QEMU/OVMF boot test harness | ✅ |
 | Assisted partition resizing | 🚧 |
-| Tahoe BaseSystem download (`macrecovery.py`) | 🚧 |
 | Writing the installer to an internal partition (no USB) | 🚧 |
-| Patched EFI/OpenCore generation (Haswell + Tahoe) | 🚧 |
 | Personalized instructions page + QR code (Vercel) | 🚧 |
 
 ## Tech stack
@@ -49,7 +50,9 @@ The app guides disk partitioning, downloads the macOS BaseSystem directly from A
 - **UI**: [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter), clean and rounded interface, no macOS dependency
 - **Partitioning**: `lsblk` (read), `parted` / `gdisk` (write)
 - **EFI download**: `macrecovery.py`, the official [Acidanthera/OpenCorePkg](https://github.com/acidanthera/OpenCorePkg) tool
+- **Kexts/OpenCore**: fetched live from GitHub releases (Lilu, VirtualSMC, WhateverGreen, AppleALC, VoodooPS2, IntelMausi) - nothing vendored in the repo
 - **Bootloader**: [OpenCore](https://github.com/acidanthera/OpenCorePkg) 1.0.8+
+- **Testing**: QEMU/OVMF VM harness (`vm-test/`) boots the generated EFI exactly as a real machine would, before anyone touches real hardware
 
 ## Installation
 
@@ -88,19 +91,29 @@ FuraxTahoe_project/
 │   └── ui/                  # CustomTkinter screens
 │       ├── theme.py
 │       └── partition_screen.py
+│   └── vendor/               # Vendored macrecovery.py (Apple's recovery download tool)
 ├── assets/                  # Logo and graphic resources
 ├── vercel-site/             # Published instructions page
+├── vm-test/                 # QEMU/OVMF boot test harness
 └── requirements.txt
 ```
 
 ## Roadmap
 
 - [ ] Partition resizing module
-- [ ] Full BaseSystem download integration
-- [ ] Automatic EFI generation with Haswell/Tahoe patches
+- [ ] Writing the installer to an internal partition (no USB)
 - [ ] Instructions page generation and publishing (Vercel)
 - [ ] Testing on real hardware (ThinkPad L540)
 - [ ] Windows support for disk detection (currently Linux-only, relies on `lsblk`)
+
+### Known findings from VM testing
+
+A QEMU/OVMF boot test (see `vm-test/`) of the generated EFI uncovered and fixed several real bugs before they could ever reach real hardware:
+- OpenCore's own `Sample.plist` references a stale driver name (`HfsPlus.efi`, actually `OpenHfsPlus.efi` in current releases)
+- QEMU's folder-mounted FAT drive (`file=fat:rw:`) doesn't expose a real "whole disk" handle to OpenCore's partition scanner - a real GPT disk image is required instead
+- `ScanPolicy`'s filesystem bits are at positions 8-14 (APFS/HFS/ESP/NTFS/etc.), not 0-3 as an earlier pass mistakenly assumed
+
+With these fixed, OpenCore's boot menu correctly lists both the EFI partition and the Tahoe BaseSystem installer. Actually selecting and completing the install in the VM remains to be verified (no interactive VNC/keyboard access was available during testing; also no guarantee that macOS Tahoe can even load this far on the HD 4600 - QEMU's emulated GPU is a different beast than the real Haswell iGPU this project ultimately targets).
 
 ## Contributing
 
