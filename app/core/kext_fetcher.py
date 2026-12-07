@@ -58,6 +58,17 @@ def _get_json(url: str) -> dict:
         with urlopen(req, timeout=30) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except HTTPError as exc:
+        if exc.code == 403:
+            # GitHub's unauthenticated API limit is 60 requests/hour.
+            # This project makes 7 calls per fetch_all() run, so a few
+            # retries in the same hour (e.g. while iterating during
+            # development) can exhaust it - worth calling out
+            # explicitly rather than leaving a bare "HTTP 403".
+            raise FetchError(
+                f"GitHub API rate limit likely exceeded (HTTP 403) for {url}. "
+                f"Unauthenticated requests are capped at 60/hour; wait a bit "
+                f"and try again."
+            ) from exc
         raise FetchError(f"GitHub API error for {url}: HTTP {exc.code}") from exc
     except URLError as exc:
         raise FetchError(f"Network error reaching {url}: {exc.reason}") from exc
