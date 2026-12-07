@@ -145,6 +145,7 @@ def _apply_acpi(config: dict) -> None:
 
 def _apply_misc_and_platform(config: dict) -> None:
     config["Misc"]["Security"].update(patches.MISC_SECURITY)
+    config["Misc"]["Security"]["ScanPolicy"] = patches.SCAN_POLICY
     config["Booter"]["Quirks"].update(patches.BOOTER_QUIRKS)
     config["PlatformInfo"]["Generic"]["SystemProductName"] = patches.SMBIOS_MODEL
 
@@ -183,6 +184,8 @@ def _copy_kexts(extracted_repos: dict[str, Path], outdir: Path) -> None:
     kexts_dest = outdir / "EFI" / "OC" / "Kexts"
     kexts_dest.mkdir(parents=True, exist_ok=True)
 
+    executables_by_bundle = {bundle: exe for bundle, exe, _max_kernel in patches.KEXTS}
+
     for bundle_name, (repo, relative_path) in KEXT_SOURCE_REPO.items():
         repo_dir = _require(extracted_repos.get(repo, Path("/nonexistent")), f"Extracted {repo}")
         src = _require(repo_dir / relative_path, f"{bundle_name} inside {repo}")
@@ -190,6 +193,23 @@ def _copy_kexts(extracted_repos: dict[str, Path], outdir: Path) -> None:
         if dest.exists():
             shutil.rmtree(dest)
         shutil.copytree(src, dest)
+
+        # Same discipline as the UEFI drivers fix: don't trust that
+        # the hardcoded executable name in efi_patches.KEXTS still
+        # matches what the downloaded release actually ships - verify
+        # against the kext's own Info.plist instead of assuming.
+        expected_exe = executables_by_bundle.get(bundle_name)
+        if expected_exe:
+            info_path = dest / "Contents" / "Info.plist"
+            info = _require(info_path, f"{bundle_name}'s Info.plist")
+            actual_exe = plistlib.load(open(info, "rb")).get("CFBundleExecutable")
+            if actual_exe != expected_exe:
+                raise EFIBuildError(
+                    f"{bundle_name}: expected executable '{expected_exe}' "
+                    f"(from efi_patches.py) but the downloaded release's "
+                    f"Info.plist declares CFBundleExecutable='{actual_exe}'. "
+                    f"Update efi_patches.KEXTS to match."
+                )
 
 
 def _copy_ssdts(outdir: Path) -> None:

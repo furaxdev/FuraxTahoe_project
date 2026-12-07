@@ -8,3 +8,7 @@ node_modules/
 downloads/
 vm-test/OVMF_VARS-test.fd
 vm-test/qemu-monitor.sock
+vm-test/efi-disk-test.img
+vm-test/*.ppm
+vm-test/*.png
+vm-test/debug.log

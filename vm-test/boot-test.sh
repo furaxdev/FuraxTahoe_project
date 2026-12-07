@@ -1,10 +1,16 @@
 #!/usr/bin/env bash
 # QEMU/OVMF boot test for the FuraxTahoe-generated EFI.
 #
-# Mounts the generated EFI directory directly as a FAT image (no
-# guestfish/qcow2 step needed) so OpenCore boots from the exact same
-# files efi_builder.py produced - this is the closest thing to a real
-# UEFI boot available without the actual ThinkPad L540 hardware.
+# Packs the generated EFI directory into a real GPT disk image with a
+# FAT32 ESP (via make_efi_image.sh), rather than using QEMU's
+# `file=fat:rw:` folder-mount. The latter was found NOT to expose a
+# proper "whole disk" BlockIo handle to OpenCore's own partition
+# scanning code (OcGetDiskPartitions/InternalGetDiskHandle in
+# OcFileLib) - every attached disk failed with "OCPI: Partition table
+# not supported" regardless of OVMF build or AHCI/virtio bus choice,
+# tracked down by reading OpenCorePkg's source directly. A real GPT
+# image is the closer approximation to how OpenCore actually sees a
+# physical disk on real hardware.
 #
 # CPU model follows OSX-KVM's own documented guidance: Skylake-Client
 # for Sonoma/Sequoia/Tahoe (not the real Haswell model - this is a
@@ -26,15 +32,21 @@ if [ ! -d "$EFI_DIR/EFI/OC" ]; then
     exit 1
 fi
 
-if [ ! -f "$OSX_KVM_DIR/OVMF_CODE_4M.fd" ]; then
-    echo "ERROR: OVMF firmware not found in $OSX_KVM_DIR" >&2
+OVMF_CODE="${FURAXTAHOE_OVMF_CODE:-$OSX_KVM_DIR/OVMF_CODE_4M.fd}"
+OVMF_VARS_SRC="${FURAXTAHOE_OVMF_VARS:-$OSX_KVM_DIR/OVMF_VARS-1920x1080.fd}"
+
+if [ ! -f "$OVMF_CODE" ]; then
+    echo "ERROR: OVMF firmware not found at $OVMF_CODE" >&2
     exit 1
 fi
 
 # Fresh OVMF_VARS copy each run: NVRAM state shouldn't persist between
 # test attempts while we're iterating on config.plist.
 VARS_COPY="$SCRIPT_DIR/OVMF_VARS-test.fd"
-cp "$OSX_KVM_DIR/OVMF_VARS-1920x1080.fd" "$VARS_COPY"
+cp "$OVMF_VARS_SRC" "$VARS_COPY"
+
+EFI_IMG="$SCRIPT_DIR/efi-disk-test.img"
+bash "$SCRIPT_DIR/make_efi_image.sh" "$EFI_DIR" "$EFI_IMG"
 
 echo "Booting EFI from: $EFI_DIR"
 echo "RAM allocated: ${VM_RAM_MB} MiB"
@@ -49,17 +61,19 @@ args=(
   -device qemu-xhci,id=xhci
   -device usb-kbd,bus=xhci.0 -device usb-tablet,bus=xhci.0
   -device isa-applesmc,osk="ourhardworkbythesewordsguardedpleasedontsteal(c)AppleComputerInc"
-  -drive if=pflash,format=raw,readonly=on,file="$OSX_KVM_DIR/OVMF_CODE_4M.fd"
+  -drive if=pflash,format=raw,readonly=on,file="$OVMF_CODE"
   -drive if=pflash,format=raw,file="$VARS_COPY"
   -smbios type=2
   -device ich9-intel-hda -device hda-duplex
   -device ich9-ahci,id=sata
-  -drive id=EFIBoot,if=none,format=raw,file=fat:rw:"$EFI_DIR"
+  -drive id=EFIBoot,if=none,format=raw,file="$EFI_IMG"
   -device ide-hd,bus=sata.2,drive=EFIBoot
   -netdev user,id=net0,hostfwd=tcp::2222-:22 -device virtio-net-pci,netdev=net0,id=net0,mac=52:54:00:c9:18:27
   -monitor unix:"$SCRIPT_DIR/qemu-monitor.sock",server,nowait
   -vnc :5
   -device vmware-svga
+  -debugcon file:"$SCRIPT_DIR/debug.log"
+  -global isa-debugcon.iobase=0x402
 )
 
 if [ -f "$BASESYSTEM_IMG" ]; then
