@@ -41,9 +41,11 @@ The app guides disk partitioning, downloads the macOS BaseSystem directly from A
 | Tahoe BaseSystem download (`macrecovery.py`) | ✅ |
 | Patched EFI/OpenCore generation (Haswell + Tahoe) | ✅ |
 | QEMU/OVMF boot test harness | ✅ |
+| Local instructions page generation | ✅ |
+| Full app flow wired up (welcome → partition → download → EFI → instructions) | ✅ |
 | Assisted partition resizing | 🚧 |
 | Writing the installer to an internal partition (no USB) | 🚧 |
-| Personalized instructions page + QR code (Vercel) | 🚧 |
+| QR code + publishing the instructions page (Vercel) | 🚧 |
 
 ## Tech stack
 
@@ -84,16 +86,23 @@ The application opens on a welcome screen, then guides you step by step: target 
 ```
 FuraxTahoe_project/
 ├── app/
-│   ├── main.py              # Application entry point
-│   ├── core/                # Business logic (disk, download, EFI)
-│   │   ├── disk.py
-│   │   └── downloader.py
-│   └── ui/                  # CustomTkinter screens
-│       ├── theme.py
-│       └── partition_screen.py
-│   └── vendor/               # Vendored macrecovery.py (Apple's recovery download tool)
+│   ├── main.py              # Application entry point, wires all screens together
+│   ├── core/                # Business logic
+│   │   ├── disk.py          # Read-only disk/partition detection
+│   │   ├── downloader.py    # BaseSystem download (wraps macrecovery.py)
+│   │   ├── kext_fetcher.py  # Downloads OpenCore + kexts from GitHub releases
+│   │   ├── efi_patches.py   # Every config.plist patch, as data
+│   │   ├── efi_builder.py   # Assembles the patched EFI tree
+│   │   └── instructions.py  # Renders the local instructions HTML page
+│   ├── ui/                  # CustomTkinter screens
+│   │   ├── theme.py
+│   │   ├── partition_screen.py
+│   │   ├── download_screen.py
+│   │   ├── efi_build_screen.py
+│   │   └── instructions_screen.py
+│   └── vendor/              # macrecovery.py + this ThinkPad's own SSDT files
 ├── assets/                  # Logo and graphic resources
-├── vercel-site/             # Published instructions page
+├── vercel-site/             # Instructions page template assets (logo)
 ├── vm-test/                 # QEMU/OVMF boot test harness
 └── requirements.txt
 ```
@@ -102,7 +111,7 @@ FuraxTahoe_project/
 
 - [ ] Partition resizing module
 - [ ] Writing the installer to an internal partition (no USB)
-- [ ] Instructions page generation and publishing (Vercel)
+- [ ] QR code generation + publishing the instructions page (Vercel)
 - [ ] Testing on real hardware (ThinkPad L540)
 - [ ] Windows support for disk detection (currently Linux-only, relies on `lsblk`)
 
