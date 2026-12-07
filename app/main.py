@@ -15,15 +15,18 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from core.instructions import InstallContext
 from ui import theme
 from ui.partition_screen import PartitionScreen
 from ui.download_screen import DownloadScreen
 from ui.efi_build_screen import EFIBuildScreen
+from ui.instructions_screen import InstructionsScreen
 
 ASSETS_DIR = Path(__file__).resolve().parents[1] / "assets"
 DOWNLOADS_DIR = Path(__file__).resolve().parents[1] / "downloads"
 EFI_OUTPUT_DIR = Path(__file__).resolve().parents[1] / "build" / "EFI"
 EFI_CACHE_DIR = Path(__file__).resolve().parents[1] / "build" / "cache"
+INSTRUCTIONS_DIR = Path(__file__).resolve().parents[1] / "build" / "instructions"
 
 
 class FuraxTahoeApp(ctk.CTk):
@@ -124,12 +127,22 @@ class FuraxTahoeApp(ctk.CTk):
         self._current_screen = screen
 
     def _on_efi_build_done(self, outdir: Path) -> None:
-        # Next step (writing the EFI to the chosen partition, then
-        # publishing instructions) not wired up yet.
-        print(f"[FuraxTahoe] EFI ready in {outdir}")
+        self.efi_dir = outdir
+        self.show_instructions()
 
     def _on_efi_build_error(self, exc: Exception) -> None:
         print(f"[FuraxTahoe] EFI build error: {exc}")
+
+    def show_instructions(self) -> None:
+        self._clear()
+        ctx = InstallContext(
+            partition_path=self.chosen_partition.path,
+            partition_size_human=self.chosen_partition.size_human,
+            efi_dir=str(self.efi_dir),
+        )
+        screen = InstructionsScreen(self, ctx=ctx, outdir=INSTRUCTIONS_DIR)
+        screen.pack(fill="both", expand=True)
+        self._current_screen = screen
 
 
 def main() -> None:
