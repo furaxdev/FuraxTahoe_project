@@ -85,6 +85,9 @@ class FuraxTahoeApp(ctk.CTk):
         self._current_screen = screen
 
     def _on_partition_chosen(self, partition) -> None:
+        # Stored for the not-yet-implemented "write EFI to this
+        # partition" step. Not used by download or EFI build, which
+        # only need a scratch directory, not the final target disk.
         self.chosen_partition = partition
         self.show_download()
 
