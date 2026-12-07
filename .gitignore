@@ -6,6 +6,7 @@ __pycache__/
 node_modules/
 .vercel/
 downloads/
+build/
 vm-test/OVMF_VARS-test.fd
 vm-test/qemu-monitor.sock
 vm-test/efi-disk-test.img

@@ -18,9 +18,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ui import theme
 from ui.partition_screen import PartitionScreen
 from ui.download_screen import DownloadScreen
+from ui.efi_build_screen import EFIBuildScreen
 
 ASSETS_DIR = Path(__file__).resolve().parents[1] / "assets"
 DOWNLOADS_DIR = Path(__file__).resolve().parents[1] / "downloads"
+EFI_OUTPUT_DIR = Path(__file__).resolve().parents[1] / "build" / "EFI"
+EFI_CACHE_DIR = Path(__file__).resolve().parents[1] / "build" / "cache"
 
 
 class FuraxTahoeApp(ctk.CTk):
@@ -98,12 +101,32 @@ class FuraxTahoeApp(ctk.CTk):
         self._current_screen = screen
 
     def _on_download_done(self, outdir: Path) -> None:
-        # Next step (EFI generation + writing to the partition) not
-        # wired up yet - just confirming the download completed.
-        print(f"[FuraxTahoe] BaseSystem ready in {outdir}")
+        self.basesystem_dir = outdir
+        self.show_efi_build()
 
     def _on_download_error(self, exc: Exception) -> None:
         print(f"[FuraxTahoe] Download error: {exc}")
+
+    def show_efi_build(self) -> None:
+        self._clear()
+        screen = EFIBuildScreen(
+            self,
+            outdir=EFI_OUTPUT_DIR,
+            cache_dir=EFI_CACHE_DIR,
+            on_done=self._on_efi_build_done,
+            on_error=self._on_efi_build_error,
+            on_back=self.show_download,
+        )
+        screen.pack(fill="both", expand=True)
+        self._current_screen = screen
+
+    def _on_efi_build_done(self, outdir: Path) -> None:
+        # Next step (writing the EFI to the chosen partition, then
+        # publishing instructions) not wired up yet.
+        print(f"[FuraxTahoe] EFI ready in {outdir}")
+
+    def _on_efi_build_error(self, exc: Exception) -> None:
+        print(f"[FuraxTahoe] EFI build error: {exc}")
 
 
 def main() -> None:
